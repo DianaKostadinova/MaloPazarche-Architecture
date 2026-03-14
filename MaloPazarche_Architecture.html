@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaloPazarche — System Architecture</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --border: #e2e0da;
+    --text: #1a1916;
+    --muted: #6b6860;
+    --accent: #2d5a3d;
+    --accent-light: #e8f0eb;
+    --accent2: #c0392b;
+    --code-bg: #f0eeea;
+    --heading-font: 'IBM Plex Mono', monospace;
+    --body-font: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--body-font);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── Layout ── */
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  nav {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 32px 20px;
+    font-size: 13px;
+  }
+
+  .nav-logo {
+    font-family: var(--heading-font);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: -0.3px;
+  }
+
+  .nav-logo span { color: var(--muted); font-weight: 400; }
+
+  nav ul { list-style: none; }
+  nav li { margin: 2px 0; }
+  nav a {
+    display: block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  nav a:hover { background: var(--accent-light); color: var(--accent); }
+
+  .nav-section {
+    font-family: var(--heading-font);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text);
+    padding: 14px 10px 4px;
+  }
+
+  /* ── Main Content ── */
+  main {
+    padding: 60px 64px;
+    max-width: 900px;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    margin-bottom: 64px;
+    padding-bottom: 48px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .hero-tag {
+    font-family: var(--heading-font);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .hero h1 {
+    font-family: var(--heading-font);
+    font-size: 42px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--muted);
+    font-weight: 300;
+    margin-bottom: 24px;
+  }
+
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-family: var(--heading-font);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .badge.green { background: var(--accent-light); color: var(--accent); border-color: #b5d4bf; }
+
+  /* ── Sections ── */
+  section { margin-bottom: 72px; }
+
+  h2 {
+    font-family: var(--heading-font);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    margin-bottom: 8px;
+    padding-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-number {
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--accent-light);
+    border: 1px solid #b5d4bf;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-weight: 600;
+  }
+
+  h3 {
+    font-family: var(--heading-font);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 28px 0 10px;
+    letter-spacing: -0.2px;
+  }
+
+  h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 16px 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: var(--heading-font);
+    font-size: 11px;
+  }
+
+  p { margin-bottom: 12px; color: var(--text); }
+  p:last-child { margin-bottom: 0; }
+
+  .section-intro {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    padding-left: 12px;
+    border-left: 3px solid var(--accent);
+  }
+
+  /* ── Code Blocks ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px 24px;
+    overflow-x: auto;
+    margin: 16px 0 20px;
+    font-family: var(--heading-font);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  code {
+    font-family: var(--heading-font);
+    font-size: 12.5px;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    color: var(--accent2);
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text);
+  }
+
+  .comment { color: var(--muted); }
+  .keyword { color: var(--accent); font-weight: 600; }
+  .string { color: #8b4513; }
+  .type { color: #1a3a8f; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; margin: 16px 0 24px; border: 1px solid var(--border); border-radius: 6px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead { background: var(--code-bg); }
+  th {
+    font-family: var(--heading-font);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #fafaf8; }
+
+  td code { font-size: 12px; }
+  td strong { font-weight: 600; color: var(--text); }
+
+  /* ── Cards / Callouts ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+
+  .callout {
+    background: var(--accent-light);
+    border: 1px solid #b5d4bf;
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  .callout strong { color: var(--accent); }
+
+  .warn {
+    background: #fff8f0;
+    border: 1px solid #f0d5b0;
+    border-left: 3px solid #e07820;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  .warn strong { color: #c06010; }
+
+  /* ── Grid layouts ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin: 16px 0; }
+
+  .feature-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+
+  .feature-box h4 { margin-top: 0; margin-bottom: 8px; }
+  .feature-box ul { padding-left: 16px; font-size: 13px; color: var(--muted); }
+  .feature-box ul li { margin: 3px 0; }
+
+  /* ── Architecture Diagram ── */
+  .arch-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px;
+    margin: 20px 0;
+    font-family: var(--heading-font);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .arch-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0; }
+
+  .arch-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 16px;
+    text-align: center;
+    min-width: 110px;
+  }
+
+  .arch-box.primary { background: var(--accent-light); border-color: #b5d4bf; color: var(--accent); font-weight: 600; }
+  .arch-box.secondary { background: #edf2ff; border-color: #b0c4f0; color: #1a3a8f; }
+  .arch-box.db { background: #fff3e0; border-color: #f0c080; color: #7a4500; }
+  .arch-box.infra { background: #fce4ec; border-color: #f0b0c0; color: #8b1a30; }
+
+  .arch-arrow { color: var(--muted); font-size: 16px; }
+  .arch-label { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+  .arch-group { text-align: center; }
+
+  .arch-divider {
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 16px 0;
+  }
+
+  /* ── Endpoint list ── */
+  .endpoint { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .endpoint:last-child { border-bottom: none; }
+  .method { font-family: var(--heading-font); font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 3px; min-width: 52px; text-align: center; }
+  .method.get { background: #e8f5e9; color: #2e7d32; }
+  .method.post { background: #e3f2fd; color: #1565c0; }
+  .method.put { background: #fff3e0; color: #e65100; }
+  .method.delete { background: #fce4ec; color: #c62828; }
+  .method.patch { background: #f3e5f5; color: #6a1b9a; }
+  .ep-path { font-family: var(--heading-font); font-size: 12.5px; color: var(--text); }
+  .ep-desc { color: var(--muted); font-size: 12.5px; margin-left: auto; }
+
+  /* ── DB Schema ── */
+  .schema-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 14px 0;
+  }
+  .schema-header {
+    background: var(--code-bg);
+    padding: 10px 16px;
+    font-family: var(--heading-font);
+    font-weight: 600;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .schema-header .icon { color: var(--accent); }
+  .schema-row {
+    display: grid;
+    grid-template-columns: 160px 120px 1fr;
+    padding: 7px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    align-items: baseline;
+  }
+  .schema-row:last-child { border-bottom: none; }
+  .schema-row:hover { background: #fafaf8; }
+  .col-name { font-family: var(--heading-font); font-weight: 600; color: var(--text); font-size: 12.5px; }
+  .col-name.pk { color: var(--accent2); }
+  .col-name.fk { color: #1a3a8f; }
+  .col-type { font-family: var(--heading-font); font-size: 11.5px; color: var(--muted); }
+  .col-note { font-size: 12px; color: var(--muted); }
+
+  /* ── Folder Tree ── */
+  .tree { font-family: var(--heading-font); font-size: 12.5px; line-height: 1.7; }
+  .tree .dir { color: var(--accent); font-weight: 600; }
+  .tree .file { color: var(--text); }
+  .tree .note { color: var(--muted); }
+
+  /* ── TOC progress bar ── */
+  .toc-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--accent);
+    z-index: 1000;
+    transition: width 0.1s;
+    width: 0%;
+  }
+
+  /* ── Divider ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 80px;
+    padding: 24px 0;
+    border-top: 1px solid var(--border);
+    font-family: var(--heading-font);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { display: none; }
+    main { padding: 32px 24px; }
+    .two-col, .three-col { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 28px; }
+    .arch-row { flex-wrap: wrap; }
+    .schema-row { grid-template-columns: 140px 100px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toc-progress" id="progress"></div>
+
+<div class="layout">
+
+<!-- ── Sidebar Nav ── -->
+<nav>
+  <div class="nav-logo">MaloPazarche<br><span>Architecture Doc</span></div>
+  <ul>
+    <li><div class="nav-section">Overview</div></li>
+    <li><a href="#architecture">1. System Architecture</a></li>
+    <li><a href="#frontend">2. Frontend Design</a></li>
+    <li><a href="#backend">3. Backend Design</a></li>
+    <li><a href="#database">4. Database Design</a></li>
+    <li><a href="#chat">5. Chat System</a></li>
+    <li><a href="#auth">6. Auth &amp; Sessions</a></li>
+    <li><a href="#scalability">7. Scalability</a></li>
+    <li><a href="#folders">8. Folder Structure</a></li>
+    <li><a href="#future">9. Future Features</a></li>
+  </ul>
+</nav>
+
+<!-- ── Main ── -->
+<main>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-tag">// System Architecture Document</div>
+    <h1>MaloPazarche</h1>
+    <p class="hero-sub">A scalable Instagram-style thrift marketplace — Small Market, Big Ambitions</p>
+    <div class="badge-row">
+      <span class="badge green">Next.js / React</span>
+      <span class="badge green">ASP.NET Core</span>
+      <span class="badge green">PostgreSQL</span>
+      <span class="badge">SignalR</span>
+      <span class="badge">JWT Auth</span>
+      <span class="badge">Redis</span>
+      <span class="badge">S3 / CDN</span>
+    </div>
+  </div>
+
+
+  <!-- ══ SECTION 1: Architecture ══ -->
+  <section id="architecture">
+    <h2><span class="section-number">01</span> Overall System Architecture</h2>
+    <p class="section-intro">
+      MaloPazarche follows a three-tier architecture: a React frontend talks exclusively to a .NET REST + WebSocket backend, which persists data in PostgreSQL and uses auxiliary services for caching, media, and async jobs.
+    </p>
+
+    <div class="arch-diagram">
+      <div style="text-align:center; font-size:11px; color:var(--muted); margin-bottom:16px; letter-spacing:1px; text-transform:uppercase;">High-Level System Diagram</div>
+
+      <!-- Client Tier -->
+      <div class="arch-row">
+        <div class="arch-group">
+          <div class="arch-box primary">Next.js App<br><span class="arch-label">React / TypeScript</span></div>
+        </div>
+        <div class="arch-group">
+          <div class="arch-box primary">Mobile Browser<br><span class="arch-label">PWA-ready</span></div>
+        </div>
+      </div>
+
+      <div class="arch-row"><div class="arch-arrow">↓ HTTPS + WSS</div></div>
+
+      <!-- Gateway -->
+      <div class="arch-row">
+        <div class="arch-box secondary">Nginx / API Gateway<br><span class="arch-label">Reverse Proxy + TLS</span></div>
+      </div>
+
+      <div class="arch-row"><div class="arch-arrow">↓ REST / SignalR</div></div>
+
+      <!-- App Tier -->
+      <div class="arch-row">
+        <div class="arch-group">
+          <div class="arch-box secondary">ASP.NET Core API<br><span class="arch-label">Controllers + Services</span></div>
+        </div>
+        <div class="arch-group">
+          <div class="arch-box secondary">SignalR Hub<br><span class="arch-label">Real-time Chat</span></div>
+        </div>
+        <div class="arch-group">
+          <div class="arch-box secondary">Background Workers<br><span class="arch-label">Hangfire / Hosted Services</span></div>
+        </div>
+      </div>
+
+      <div class="arch-row"><div class="arch-arrow">↓</div></div>
+
+      <!-- Data / Infra Tier -->
+      <div class="arch-row">
+        <div class="arch-group">
+          <div class="arch-box db">PostgreSQL<br><span class="arch-label">Primary Database</span></div>
+        </div>
+        <div class="arch-group">
+          <div class="arch-box db">Redis<br><span class="arch-label">Cache + Sessions</span></div>
+        </div>
+        <div class="arch-group">
+          <div class="arch-box infra">S3 + CloudFront<br><span class="arch-label">Image CDN</span></div>
+        </div>
+        <div class="arch-group">
+          <div class="arch-box infra">Resend / SMTP<br><span class="arch-label">Email Service</span></div>
+        </div>
+      </div>
+    </div>
+
+    <h3>How the Layers Interact</h3>
+    <p><strong>Frontend → Backend:</strong> All data access goes through the REST API via HTTPS. Authenticated requests include a short-lived JWT in the <code>Authorization: Bearer</code> header. Real-time chat uses a persistent WebSocket connection (SignalR) after the same JWT handshake.</p>
+    <p><strong>Backend → Database:</strong> Entity Framework Core handles PostgreSQL via a clean repository/service split. Raw SQL (Dapper) is used for complex feed queries and aggregations where EF generates suboptimal plans.</p>
+    <p><strong>Backend → Cache:</strong> Redis acts as a read-through cache for the product feed, shop profiles, and notification counts. Cache invalidation is event-driven — when a post is updated or created, the relevant feed cache keys are purged.</p>
+    <p><strong>Media Storage:</strong> Product images are uploaded directly from the browser to S3 using pre-signed URLs generated by the backend. CloudFront serves images globally with resizing via Lambda@Edge or an image proxy (imgproxy).</p>
+
+    <h3>Authentication Flow</h3>
+    <p>Users authenticate via a short-lived <strong>Access Token</strong> (15 min) and a <strong>Refresh Token</strong> (30 days) stored as an HttpOnly cookie. The Next.js middleware intercepts every server-rendered request to validate the token before rendering protected pages.</p>
+
+    <div class="callout">
+      <strong>Design Principle:</strong> The backend is stateless — every request is self-contained. The refresh token is the only server-side session state (stored in Redis + PostgreSQL), making horizontal scaling trivial.
+    </div>
+  </section>
+
+
+  <!-- ══ SECTION 2: Frontend ══ -->
+  <section id="frontend">
+    <h2><span class="section-number">02</span> Frontend Design (React / Next.js)</h2>
+    <p class="section-intro">
+      Next.js App Router provides server-side rendering for SEO-sensitive pages (shop profiles, product detail) while the feed and messaging pages run as interactive client components.
+    </p>
+
+    <h3>Core Pages &amp; Routes</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Route</th><th>Rendering</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>/</code></td><td>SSR + ISR</td><td>Landing / Discover feed (unauthenticated)</td></tr>
+          <tr><td><code>/feed</code></td><td>CSR</td><td>Personalised infinite scroll feed</td></tr>
+          <tr><td><code>/explore</code></td><td>CSR</td><td>Search, filter, browse all posts</td></tr>
+          <tr><td><code>/post/[id]</code></td><td>SSR</td><td>Full product detail page</td></tr>
+          <tr><td><code>/shop/[username]</code></td><td>SSR</td><td>Shop profile, grid of posts</td></tr>
+          <tr><td><code>/profile</code></td><td>CSR</td><td>Buyer profile, saved posts, settings</td></tr>
+          <tr><td><code>/messages</code></td><td>CSR</td><td>Inbox and chat threads</td></tr>
+          <tr><td><code>/notifications</code></td><td>CSR</td><td>Likes, comments, follows, messages</td></tr>
+          <tr><td><code>/seller/new</code></td><td>CSR</td><td>Create new product post</td></tr>
+          <tr><td><code>/auth/login</code></td><td>Static</td><td>Login page</td></tr>
+          <tr><td><code>/auth/register</code></td><td>Static</td><td>Registration with role selection</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Component Tree</h3>
+    <pre><span class="comment">// Top-level component hierarchy</span>
+&lt;RootLayout&gt;                    <span class="comment">// app/layout.tsx — fonts, providers, metadata</span>
+  &lt;AuthProvider&gt;                <span class="comment">// JWT context, user state</span>
+    &lt;QueryProvider&gt;             <span class="comment">// React Query (TanStack)</span>
+      &lt;NotificationProvider&gt;    <span class="comment">// SignalR connection, toast queue</span>
+
+        <span class="comment">// — Feed Page —</span>
+        &lt;FeedPage&gt;
+          &lt;FilterBar /&gt;         <span class="comment">// category, size, price, condition</span>
+          &lt;InfiniteScroll&gt;
+            &lt;ProductCard /&gt;     <span class="comment">// image, title, price, size, condition</span>
+              &lt;LikeButton /&gt;
+              &lt;SaveButton /&gt;
+              &lt;ShopAvatar /&gt;
+
+        <span class="comment">// — Product Detail —</span>
+        &lt;PostPage&gt;
+          &lt;ImageCarousel /&gt;
+          &lt;ProductInfo /&gt;       <span class="comment">// price, size, condition, description</span>
+          &lt;SellerCard /&gt;
+          &lt;MessageButton /&gt;
+          &lt;CommentSection /&gt;
+            &lt;CommentInput /&gt;
+            &lt;CommentList /&gt;
+
+        <span class="comment">// — Shop Profile —</span>
+        &lt;ShopPage&gt;
+          &lt;ShopHeader /&gt;        <span class="comment">// avatar, bio, follower count</span>
+          &lt;FollowButton /&gt;
+          &lt;ProductGrid /&gt;       <span class="comment">// masonry or 3-col grid</span>
+
+        <span class="comment">// — Messages —</span>
+        &lt;MessagesPage&gt;
+          &lt;ConversationList /&gt;
+          &lt;ChatWindow&gt;
+            &lt;MessageBubble /&gt;
+            &lt;ChatInput /&gt;       <span class="comment">// with image attach</span>
+
+        <span class="comment">// — Seller Tools —</span>
+        &lt;NewPostPage&gt;
+          &lt;ImageUploader /&gt;     <span class="comment">// S3 pre-signed URL upload</span>
+          &lt;PostForm /&gt;          <span class="comment">// React Hook Form + Zod</span></pre>
+
+    <h3>Infinite Scroll Feed</h3>
+    <p>The feed uses <strong>React Query's infinite queries</strong> with cursor-based pagination (not offset). An <code>IntersectionObserver</code> on a sentinel element at the bottom triggers <code>fetchNextPage()</code> automatically.</p>
+    <pre><span class="comment">// hooks/useFeed.ts</span>
+<span class="keyword">const</span> { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
+  useInfiniteQuery({
+    queryKey: [<span class="string">'feed'</span>, filters],
+    queryFn: ({ pageParam }) =&gt; api.getFeed({ cursor: pageParam, ...filters }),
+    getNextPageParam: (last) =&gt; last.nextCursor ?? undefined,
+    staleTime: 1000 * 60 * 2,   <span class="comment">// 2 min cache</span>
+  });</pre>
+
+    <h3>State Management</h3>
+    <div class="two-col">
+      <div class="feature-box">
+        <h4>Server State</h4>
+        <ul>
+          <li>TanStack Query for all API data</li>
+          <li>Optimistic updates for likes/saves</li>
+          <li>Background refetch on focus</li>
+          <li>Shared cache across components</li>
+        </ul>
+      </div>
+      <div class="feature-box">
+        <h4>Client State</h4>
+        <ul>
+          <li>Zustand for auth user, filter state</li>
+          <li>React Context for SignalR socket</li>
+          <li>Local state for form / modals</li>
+          <li>localStorage for theme preference</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Registration Flow</h3>
+    <pre><span class="comment">// Multi-step form: Step 1 → Credentials, Step 2 → Role selection</span>
+Step 1: username, email, password, confirm password
+Step 2: Role choice — "I'm a <strong>Buyer</strong>" | "I'm a <strong>Seller / Shop</strong>"
+  → If Seller: shop name, bio, location, profile photo
+
+POST /api/auth/register
+{
+  username, email, passwordHash,
+  role: "Buyer" | "Seller",
+  shopProfile?: { shopName, bio, location }
+}</pre>
+
+    <h3>Filtering System</h3>
+    <p>A sticky <code>&lt;FilterBar&gt;</code> component holds pill-style toggles for category, size chips, a price range slider (React Aria), and a condition selector. Filter state lives in the URL query string (<code>?cat=tops&size=M&maxPrice=30</code>) so results are shareable and bookmarkable.</p>
+
+    <h3>UI Design Decisions</h3>
+    <div class="three-col">
+      <div class="feature-box">
+        <h4>Layout</h4>
+        <ul>
+          <li>3-column grid on desktop</li>
+          <li>2-column on tablet</li>
+          <li>1-column on mobile</li>
+          <li>Square aspect-ratio card images</li>
+        </ul>
+      </div>
+      <div class="feature-box">
+        <h4>Styling</h4>
+        <ul>
+          <li>Tailwind CSS utility classes</li>
+          <li>shadcn/ui for base components</li>
+          <li>Framer Motion for transitions</li>
+          <li>Light + dark mode via CSS vars</li>
+        </ul>
+      </div>
+      <div class="feature-box">
+        <h4>Performance</h4>
+        <ul>
+          <li>next/image with lazy load + blur</li>
+          <li>Virtualized lists (TanStack Virtual)</li>
+          <li>Route prefetching</li>
+          <li>Streaming SSR for initial load</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══ SECTION 3: Backend ══ -->
+  <section id="backend">
+    <h2><span class="section-number">03</span> Backend Design (ASP.NET Core)</h2>
+    <p class="section-intro">
+      A clean-layered .NET 8 Web API following the Repository → Service → Controller pattern, with vertical slice grouping for feature cohesion.
+    </p>
+
+    <h3>Layer Architecture</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Layer</th><th>Project</th><th>Responsibility</th></tr></thead>
+        <tbody>
+          <tr><td><strong>API</strong></td><td><code>MaloPazarche.Api</code></td><td>Controllers, Middleware, Filters, SignalR Hubs</td></tr>
+          <tr><td><strong>Application</strong></td><td><code>MaloPazarche.Application</code></td><td>Service interfaces, DTOs, validation, business logic</td></tr>
+          <tr><td><strong>Infrastructure</strong></td><td><code>MaloPazarche.Infrastructure</code></td><td>EF Core, Repositories, Redis, S3, Email</td></tr>
+          <tr><td><strong>Domain</strong></td><td><code>MaloPazarche.Domain</code></td><td>Entities, enums, domain events, value objects</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>API Endpoint Structure</h3>
+
+    <h4>Auth</h4>
+    <div class="card">
+      <div class="endpoint"><span class="method post">POST</span><span class="ep-path">/api/auth/register</span><span class="ep-desc">Create account</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="ep-path">/api/auth/login</span><span class="ep-desc">Login, return access + refresh tokens</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="ep-path">/api/auth/refresh</span><span class="ep-desc">Exchange refresh token for new access token</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="ep-path">/api/auth/logout</span><span class="ep-desc">Revoke refresh token</span></div>
+    </div>
+
+    <h4>Posts / Products</h4>
+    <div class="card">
+      <div class="endpoint"><span class="method get">GET</span><span class="ep-path">/api/posts</span><span class="ep-desc">Feed (cursor, filters)</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="ep-path">/api/posts/{id}</span><span class="ep-desc">Single post detail</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="ep-path">/api/posts</span><span class="ep-desc">[Seller] Create post</span></div>
+      <div class="endpoint"><span class="method put">PUT</span><span class="ep-path">/api/posts/{id}</span><span class="ep-desc">[Seller] Update post</span></div>
+      <div class="endpoint"><span class="method patch">PATCH</span><span class="ep-path">/api/posts/{id}/availability</span><span class="ep-desc">[Seller] Toggle sold/available</span></div>
+      <div class="endpoint"><span class="method delete">DELETE</span><span class="ep-path">/api/posts/{id}</span><span class="ep-desc">[Seller] Delete post</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="ep-path">/api/posts/{id}/like</span><span class="ep-desc">Like / unlike (toggle)</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="ep-path">/api/posts/{id}/save</span><span class="ep-desc">Save / unsave (toggle)</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="ep-path">/api/posts/{id}/comments</span><span class="ep-desc">Paginated comments</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="ep-path">/api/posts/{id}/comments</span><span class="ep-desc">Add comment</span></div>
+      <div class="endpoint"><span class="method delete">DELETE</span><span class="ep-path">/api/comments/{id}</span><span class="ep-desc">Delete comment</span></div>
+    </div>
+
+    <h4>Users &amp; Shops</h4>
+    <div class="card">
+      <div class="endpoint"><span class="method get">GET</span><span class="ep-path">/api/users/{username}</span><span class="ep-desc">User / shop profile</span></div>
+      <div class="endpoint"><span class="method put">PUT</span><span class="ep-path">/api/users/me</span><span class="ep-desc">Update own profile</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="ep-path">/api/users/{id}/follow</span><span class="ep-desc">Follow / unfollow shop</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="ep-path">/api/users/me/saved</span><span class="ep-desc">Saved posts</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="ep-path">/api/users/me/notifications</span><span class="ep-desc">Notifications list</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="ep-path">/api/media/presign</span><span class="ep-desc">Get pre-signed S3 upload URL</span></div>
+    </div>
+
+    <h4>Search</h4>
+    <div class="card">
+      <div class="endpoint"><span class="method get">GET</span><span class="ep-path">/api/search?q=&type=posts|shops</span><span class="ep-desc">Full-text search</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="ep-path">/api/search/suggestions?q=</span><span class="ep-desc">Autocomplete suggestions</span></div>
+    </div>
+
+    <h4>Messaging</h4>
+    <div class="card">
+      <div class="endpoint"><span class="method get">GET</span><span class="ep-path">/api/conversations</span><span class="ep-desc">User's conversation list</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="ep-path">/api/conversations</span><span class="ep-desc">Start new conversation</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="ep-path">/api/conversations/{id}/messages</span><span class="ep-desc">Paginated message history</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="ep-path">/api/conversations/{id}/messages</span><span class="ep-desc">Send message (REST fallback)</span></div>
+    </div>
+
+    <h4>Seller / Promotions</h4>
+    <div class="card">
+      <div class="endpoint"><span class="method post">POST</span><span class="ep-path">/api/posts/{id}/boost</span><span class="ep-desc">Boost post (paid promotion)</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="ep-path">/api/seller/dashboard</span><span class="ep-desc">Stats: views, likes, messages</span></div>
+    </div>
+
+    <h3>Service Layer Example</h3>
+    <pre><span class="comment">// Application/Services/PostService.cs</span>
+<span class="keyword">public class</span> <span class="type">PostService</span> : <span class="type">IPostService</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">IPostRepository</span> _posts;
+    <span class="keyword">private readonly</span> <span class="type">ICurrentUser</span> _currentUser;
+    <span class="keyword">private readonly</span> <span class="type">ICacheService</span> _cache;
+    <span class="keyword">private readonly</span> <span class="type">INotificationService</span> _notifications;
+
+    <span class="keyword">public async</span> Task&lt;<span class="type">FeedResult</span>&gt; GetFeedAsync(<span class="type">FeedQuery</span> query)
+    {
+        <span class="keyword">var</span> cacheKey = $<span class="string">"feed:{_currentUser.Id}:{query.Fingerprint()}"</span>;
+        <span class="keyword">return await</span> _cache.GetOrSetAsync(cacheKey, TimeSpan.FromMinutes(2),
+            () =&gt; _posts.GetFeedAsync(query, _currentUser.FollowedShopIds));
+    }
+
+    <span class="keyword">public async</span> Task&lt;<span class="type">LikeResult</span>&gt; ToggleLikeAsync(<span class="type">Guid</span> postId)
+    {
+        <span class="keyword">var</span> liked = <span class="keyword">await</span> _posts.ToggleLikeAsync(postId, _currentUser.Id);
+        <span class="keyword">if</span> (liked)
+            <span class="keyword">await</span> _notifications.CreateLikeNotificationAsync(postId, _currentUser.Id);
+        <span class="keyword">return new</span> <span class="type">LikeResult</span> { Liked = liked };
+    }
+}</pre>
+
+    <h3>Authentication Middleware</h3>
+    <pre><span class="comment">// JWT validation + role-based authorization</span>
+builder.Services.AddAuthentication(<span class="type">JwtBearerDefaults</span>.AuthenticationScheme)
+  .AddJwtBearer(options =&gt; {
+      options.TokenValidationParameters = <span class="keyword">new</span> <span class="type">TokenValidationParameters</span> {
+          ValidateIssuerSigningKey = <span class="keyword">true</span>,
+          IssuerSigningKey = <span class="keyword">new</span> <span class="type">SymmetricSecurityKey</span>(key),
+          ValidateLifetime = <span class="keyword">true</span>,
+          ClockSkew = TimeSpan.FromSeconds(30)
+      };
+      <span class="comment">// Support SignalR tokens in query string</span>
+      options.Events = <span class="keyword">new</span> <span class="type">JwtBearerEvents</span> {
+          OnMessageReceived = ctx =&gt; {
+              <span class="keyword">var</span> token = ctx.Request.Query[<span class="string">"access_token"</span>];
+              <span class="keyword">if</span> (ctx.HttpContext.Request.Path.StartsWithSegments(<span class="string">"/hubs/chat"</span>))
+                  ctx.Token = token;
+              <span class="keyword">return</span> Task.CompletedTask;
+          }
+      };
+  });</pre>
+
+    <h3>Scalability Practices</h3>
+    <div class="two-col">
+      <div class="feature-box">
+        <h4>Performance Patterns</h4>
+        <ul>
+          <li>Async/await throughout — no blocking I/O</li>
+          <li>Cursor pagination (no OFFSET)</li>
+          <li>Projection to DTOs at the DB level</li>
+          <li>Compiled EF queries for hot paths</li>
+          <li>Connection pooling via PgBouncer</li>
+        </ul>
+      </div>
+      <div class="feature-box">
+        <h4>Resilience Patterns</h4>
+        <ul>
+          <li>Polly retry policies for external calls</li>
+          <li>Circuit breaker for S3 / email</li>
+          <li>Health checks endpoint (<code>/health</code>)</li>
+          <li>Rate limiting (ASP.NET Rate Limiter)</li>
+          <li>Idempotency keys on mutations</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══ SECTION 4: Database ══ -->
+  <section id="database">
+    <h2><span class="section-number">04</span> Database Design (PostgreSQL)</h2>
+    <p class="section-intro">
+      Normalized relational schema with carefully placed denormalized counters for feed performance. Uses PostgreSQL-specific features: GIN indexes for full-text search, JSONB for flexible image arrays, and partial indexes for availability filtering.
+    </p>
+
+    <!-- Users -->
+    <div class="schema-table">
+      <div class="schema-header"><span class="icon">◈</span> users</div>
+      <div class="schema-row"><span class="col-name pk">id</span><span class="col-type">UUID</span><span class="col-note">Primary key, gen_random_uuid()</span></div>
+      <div class="schema-row"><span class="col-name">username</span><span class="col-type">VARCHAR(50)</span><span class="col-note">UNIQUE, NOT NULL, lowercase enforced</span></div>
+      <div class="schema-row"><span class="col-name">email</span><span class="col-type">VARCHAR(255)</span><span class="col-note">UNIQUE, NOT NULL</span></div>
+      <div class="schema-row"><span class="col-name">password_hash</span><span class="col-type">TEXT</span><span class="col-note">bcrypt hash, NOT NULL</span></div>
+      <div class="schema-row"><span class="col-name">role</span><span class="col-type">ENUM</span><span class="col-note">'buyer' | 'seller'</span></div>
+      <div class="schema-row"><span class="col-name">display_name</span><span class="col-type">VARCHAR(100)</span><span class="col-note">Shop name for sellers</span></div>
+      <div class="schema-row"><span class="col-name">avatar_url</span><span class="col-type">TEXT</span><span class="col-note">CDN URL</span></div>
+      <div class="schema-row"><span class="col-name">bio</span><span class="col-type">TEXT</span><span class="col-note">Nullable</span></div>
+      <div class="schema-row"><span class="col-name">location</span><span class="col-type">VARCHAR(100)</span><span class="col-note">City / region</span></div>
+      <div class="schema-row"><span class="col-name">follower_count</span><span class="col-type">INT</span><span class="col-note">Denormalized counter, default 0</span></div>
+      <div class="schema-row"><span class="col-name">is_verified</span><span class="col-type">BOOLEAN</span><span class="col-note">Verified shop badge, default false</span></div>
+      <div class="schema-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-note">DEFAULT now()</span></div>
+    </div>
+
+    <!-- Posts -->
+    <div class="schema-table">
+      <div class="schema-header"><span class="icon">◈</span> posts</div>
+      <div class="schema-row"><span class="col-name pk">id</span><span class="col-type">UUID</span><span class="col-note">Primary key</span></div>
+      <div class="schema-row"><span class="col-name fk">seller_id</span><span class="col-type">UUID</span><span class="col-note">FK → users.id, NOT NULL</span></div>
+      <div class="schema-row"><span class="col-name">title</span><span class="col-type">VARCHAR(200)</span><span class="col-note">NOT NULL</span></div>
+      <div class="schema-row"><span class="col-name">description</span><span class="col-type">TEXT</span><span class="col-note">Nullable</span></div>
+      <div class="schema-row"><span class="col-name">product_type</span><span class="col-type">VARCHAR(50)</span><span class="col-note">tops, bottoms, shoes, accessories, etc.</span></div>
+      <div class="schema-row"><span class="col-name">size</span><span class="col-type">VARCHAR(20)</span><span class="col-note">XS, S, M, L, XL, 36, 37… or free text</span></div>
+      <div class="schema-row"><span class="col-name">condition</span><span class="col-type">ENUM</span><span class="col-note">'new_with_tags' | 'like_new' | 'good' | 'fair' | 'poor'</span></div>
+      <div class="schema-row"><span class="col-name">price</span><span class="col-type">NUMERIC(10,2)</span><span class="col-note">NOT NULL, &gt;= 0</span></div>
+      <div class="schema-row"><span class="col-name">currency</span><span class="col-type">CHAR(3)</span><span class="col-note">Default 'MKD'</span></div>
+      <div class="schema-row"><span class="col-name">images</span><span class="col-type">JSONB</span><span class="col-note">Array of CDN URLs, max 10</span></div>
+      <div class="schema-row"><span class="col-name">is_available</span><span class="col-type">BOOLEAN</span><span class="col-note">Default true; false = sold</span></div>
+      <div class="schema-row"><span class="col-name">is_boosted</span><span class="col-type">BOOLEAN</span><span class="col-note">Default false</span></div>
+      <div class="schema-row"><span class="col-name">like_count</span><span class="col-type">INT</span><span class="col-note">Denormalized counter</span></div>
+      <div class="schema-row"><span class="col-name">comment_count</span><span class="col-type">INT</span><span class="col-note">Denormalized counter</span></div>
+      <div class="schema-row"><span class="col-name">search_vector</span><span class="col-type">TSVECTOR</span><span class="col-note">Auto-updated via trigger for FTS</span></div>
+      <div class="schema-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-note">DEFAULT now()</span></div>
+    </div>
+
+    <!-- Supporting tables in a grid -->
+    <div class="two-col">
+      <div>
+        <div class="schema-table">
+          <div class="schema-header"><span class="icon">◈</span> likes</div>
+          <div class="schema-row"><span class="col-name fk">user_id</span><span class="col-type">UUID</span><span class="col-note">FK → users</span></div>
+          <div class="schema-row"><span class="col-name fk">post_id</span><span class="col-type">UUID</span><span class="col-note">FK → posts</span></div>
+          <div class="schema-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-note">DEFAULT now()</span></div>
+          <div class="schema-row" style="font-size:12px;color:var(--muted);padding:7px 16px;">PK: (user_id, post_id)</div>
+        </div>
+
+        <div class="schema-table">
+          <div class="schema-header"><span class="icon">◈</span> saved_posts</div>
+          <div class="schema-row"><span class="col-name fk">user_id</span><span class="col-type">UUID</span><span class="col-note">FK → users</span></div>
+          <div class="schema-row"><span class="col-name fk">post_id</span><span class="col-type">UUID</span><span class="col-note">FK → posts</span></div>
+          <div class="schema-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-note">DEFAULT now()</span></div>
+          <div class="schema-row" style="font-size:12px;color:var(--muted);padding:7px 16px;">PK: (user_id, post_id)</div>
+        </div>
+
+        <div class="schema-table">
+          <div class="schema-header"><span class="icon">◈</span> followers</div>
+          <div class="schema-row"><span class="col-name fk">follower_id</span><span class="col-type">UUID</span><span class="col-note">FK → users (buyer)</span></div>
+          <div class="schema-row"><span class="col-name fk">following_id</span><span class="col-type">UUID</span><span class="col-note">FK → users (seller)</span></div>
+          <div class="schema-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-note">DEFAULT now()</span></div>
+          <div class="schema-row" style="font-size:12px;color:var(--muted);padding:7px 16px;">PK: (follower_id, following_id)</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="schema-table">
+          <div class="schema-header"><span class="icon">◈</span> comments</div>
+          <div class="schema-row"><span class="col-name pk">id</span><span class="col-type">UUID</span><span class="col-note">Primary key</span></div>
+          <div class="schema-row"><span class="col-name fk">post_id</span><span class="col-type">UUID</span><span class="col-note">FK → posts</span></div>
+          <div class="schema-row"><span class="col-name fk">author_id</span><span class="col-type">UUID</span><span class="col-note">FK → users</span></div>
+          <div class="schema-row"><span class="col-name fk">parent_id</span><span class="col-type">UUID</span><span class="col-note">FK → comments (replies)</span></div>
+          <div class="schema-row"><span class="col-name">body</span><span class="col-type">TEXT</span><span class="col-note">NOT NULL, max 500 chars</span></div>
+          <div class="schema-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-note">DEFAULT now()</span></div>
+        </div>
+
+        <div class="schema-table">
+          <div class="schema-header"><span class="icon">◈</span> conversations</div>
+          <div class="schema-row"><span class="col-name pk">id</span><span class="col-type">UUID</span><span class="col-note">Primary key</span></div>
+          <div class="schema-row"><span class="col-name fk">buyer_id</span><span class="col-type">UUID</span><span class="col-note">FK → users</span></div>
+          <div class="schema-row"><span class="col-name fk">seller_id</span><span class="col-type">UUID</span><span class="col-note">FK → users</span></div>
+          <div class="schema-row"><span class="col-name fk">post_id</span><span class="col-type">UUID</span><span class="col-note">Optional FK → posts</span></div>
+          <div class="schema-row"><span class="col-name">last_message_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-note">For inbox sort</span></div>
+          <div class="schema-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-note">DEFAULT now()</span></div>
+        </div>
+
+        <div class="schema-table">
+          <div class="schema-header"><span class="icon">◈</span> chat_messages</div>
+          <div class="schema-row"><span class="col-name pk">id</span><span class="col-type">UUID</span><span class="col-note">Primary key</span></div>
+          <div class="schema-row"><span class="col-name fk">conversation_id</span><span class="col-type">UUID</span><span class="col-note">FK → conversations</span></div>
+          <div class="schema-row"><span class="col-name fk">sender_id</span><span class="col-type">UUID</span><span class="col-note">FK → users</span></div>
+          <div class="schema-row"><span class="col-name">body</span><span class="col-type">TEXT</span><span class="col-note">Message text</span></div>
+          <div class="schema-row"><span class="col-name">image_url</span><span class="col-type">TEXT</span><span class="col-note">Optional image in chat</span></div>
+          <div class="schema-row"><span class="col-name">is_read</span><span class="col-type">BOOLEAN</span><span class="col-note">Default false</span></div>
+          <div class="schema-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-note">DEFAULT now()</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional tables -->
+    <div class="two-col" style="margin-top:0;">
+      <div class="schema-table">
+        <div class="schema-header"><span class="icon">◈</span> boosted_posts</div>
+        <div class="schema-row"><span class="col-name pk">id</span><span class="col-type">UUID</span><span class="col-note">Primary key</span></div>
+        <div class="schema-row"><span class="col-name fk">post_id</span><span class="col-type">UUID</span><span class="col-note">FK → posts</span></div>
+        <div class="schema-row"><span class="col-name fk">seller_id</span><span class="col-type">UUID</span><span class="col-note">FK → users</span></div>
+        <div class="schema-row"><span class="col-name">tier</span><span class="col-type">VARCHAR(20)</span><span class="col-note">'basic' | 'featured'</span></div>
+        <div class="schema-row"><span class="col-name">starts_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-note">NOT NULL</span></div>
+        <div class="schema-row"><span class="col-name">ends_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-note">NOT NULL</span></div>
+        <div class="schema-row"><span class="col-name">amount_paid</span><span class="col-type">NUMERIC(8,2)</span><span class="col-note">In local currency</span></div>
+      </div>
+
+      <div class="schema-table">
+        <div class="schema-header"><span class="icon">◈</span> notifications</div>
+        <div class="schema-row"><span class="col-name pk">id</span><span class="col-type">UUID</span><span class="col-note">Primary key</span></div>
+        <div class="schema-row"><span class="col-name fk">recipient_id</span><span class="col-type">UUID</span><span class="col-note">FK → users</span></div>
+        <div class="schema-row"><span class="col-name fk">actor_id</span><span class="col-type">UUID</span><span class="col-note">FK → users</span></div>
+        <div class="schema-row"><span class="col-name">type</span><span class="col-type">VARCHAR(30)</span><span class="col-note">like | comment | follow | message</span></div>
+        <div class="schema-row"><span class="col-name">entity_id</span><span class="col-type">UUID</span><span class="col-note">post_id or conversation_id</span></div>
+        <div class="schema-row"><span class="col-name">is_read</span><span class="col-type">BOOLEAN</span><span class="col-note">Default false</span></div>
+        <div class="schema-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-note">DEFAULT now()</span></div>
+      </div>
+    </div>
+
+    <h3>Key Indexes</h3>
+    <pre><span class="comment">-- Feed query: posts by followed shops, newest first</span>
+CREATE INDEX idx_posts_seller_created ON posts(seller_id, created_at DESC);
+
+<span class="comment">-- Available items only (partial index)</span>
+CREATE INDEX idx_posts_available ON posts(created_at DESC) WHERE is_available = true;
+
+<span class="comment">-- Full-text search (GIN)</span>
+CREATE INDEX idx_posts_search ON posts USING GIN(search_vector);
+
+<span class="comment">-- Auto-update search vector on insert/update</span>
+CREATE TRIGGER update_search_vector
+BEFORE INSERT OR UPDATE ON posts
+FOR EACH ROW EXECUTE FUNCTION
+  tsvector_update_trigger(search_vector, 'pg_catalog.english', title, description);
+
+<span class="comment">-- Chat history retrieval</span>
+CREATE INDEX idx_messages_conv ON chat_messages(conversation_id, created_at DESC);
+
+<span class="comment">-- Unread notification count</span>
+CREATE INDEX idx_notifs_unread ON notifications(recipient_id) WHERE is_read = false;</pre>
+
+    <div class="callout">
+      <strong>Denormalized Counters:</strong> <code>like_count</code>, <code>comment_count</code>, and <code>follower_count</code> are maintained by PostgreSQL triggers to avoid COUNT(*) on hot paths. This is a deliberate trade-off favouring read performance over strict normalization.
+    </div>
+  </section>
+
+
+  <!-- ══ SECTION 5: Chat ══ -->
+  <section id="chat">
+    <h2><span class="section-number">05</span> Real-Time Chat System</h2>
+    <p class="section-intro">
+      Real-time messaging uses ASP.NET Core SignalR over WebSockets, with a graceful fallback to Long Polling for browsers that don't support WebSockets. Redis is used as a SignalR backplane for multi-server deployments.
+    </p>
+
+    <h3>Message Flow</h3>
+    <pre><span class="comment">// 1. Client connects to hub after authentication</span>
+const connection = <span class="keyword">new</span> HubConnectionBuilder()
+  .withUrl(<span class="string">"/hubs/chat"</span>, { accessTokenFactory: () =&gt; getAccessToken() })
+  .withAutomaticReconnect()
+  .build();
+
+<span class="comment">// 2. Join conversation room</span>
+connection.invoke(<span class="string">"JoinConversation"</span>, conversationId);
+
+<span class="comment">// 3. Listen for incoming messages</span>
+connection.on(<span class="string">"ReceiveMessage"</span>, (message) =&gt; {
+  dispatch(addMessage(message));
+  markAsDelivered(message.id);
+});
+
+<span class="comment">// 4. Send a message</span>
+connection.invoke(<span class="string">"SendMessage"</span>, { conversationId, body, imageUrl });</pre>
+
+    <h3>SignalR Hub (Server)</h3>
+    <pre><span class="comment">// Hubs/ChatHub.cs</span>
+[<span class="type">Authorize</span>]
+<span class="keyword">public class</span> <span class="type">ChatHub</span> : <span class="type">Hub</span>
+{
+    <span class="keyword">public async</span> Task JoinConversation(<span class="type">Guid</span> conversationId)
+    {
+        <span class="keyword">await</span> ValidateParticipant(conversationId);
+        <span class="keyword">await</span> Groups.AddToGroupAsync(Context.ConnectionId, conversationId.ToString());
+    }
+
+    <span class="keyword">public async</span> Task SendMessage(<span class="type">SendMessageDto</span> dto)
+    {
+        <span class="keyword">var</span> message = <span class="keyword">await</span> _messageService.SaveMessageAsync(dto, CurrentUserId);
+        <span class="comment">// Push to all participants in group (real-time)</span>
+        <span class="keyword">await</span> Clients.Group(dto.ConversationId.ToString())
+                     .SendAsync(<span class="string">"ReceiveMessage"</span>, message);
+    }
+
+    <span class="keyword">public override async</span> Task OnConnectedAsync()
+    {
+        <span class="keyword">await</span> _presenceService.SetOnlineAsync(CurrentUserId);
+        <span class="keyword">await</span> base.OnConnectedAsync();
+    }
+}</pre>
+
+    <h3>Message Delivery Guarantees</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Scenario</th><th>Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td>Recipient online</td><td>Message pushed via SignalR immediately</td></tr>
+          <tr><td>Recipient offline</td><td>Message saved in DB; delivered on next connection</td></tr>
+          <tr><td>Client disconnects mid-send</td><td>REST fallback endpoint used; idempotency key prevents duplicates</td></tr>
+          <tr><td>Server restart</td><td>Redis backplane ensures messages reach correct server instance</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn">
+      <strong>Scaling SignalR:</strong> When running multiple API server instances, add <code>AddStackExchangeRedis()</code> as the SignalR backplane so a user connected to Server A can receive a message sent via Server B. Without this, chat breaks in a load-balanced deployment.
+    </div>
+  </section>
+
+
+  <!-- ══ SECTION 6: Auth ══ -->
+  <section id="auth">
+    <h2><span class="section-number">06</span> Authentication &amp; Sessions</h2>
+    <p class="section-intro">
+      Stateless JWT access tokens for API calls, backed by rotating refresh tokens stored in HttpOnly cookies for persistent sessions.
+    </p>
+
+    <h3>Token Strategy</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Token</th><th>Lifetime</th><th>Storage</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Access Token</strong></td><td>15 minutes</td><td>Memory (JS)</td><td>Sent in Authorization header for every API call</td></tr>
+          <tr><td><strong>Refresh Token</strong></td><td>30 days</td><td>HttpOnly Cookie</td><td>Silently renew access tokens; rotated on each use</td></tr>
+          <tr><td><strong>Refresh Record</strong></td><td>30 days</td><td>PostgreSQL + Redis</td><td>Server-side revocation capability</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Refresh Token Rotation Flow</h3>
+    <pre><span class="comment">// Every 14 minutes the client proactively refreshes</span>
+Client  →  POST /api/auth/refresh  (cookie: refresh_token)
+Server     validates refresh token in Redis/DB
+       →  issues NEW access_token (response body)
+       →  issues NEW refresh_token (HttpOnly cookie, old one revoked)
+Client     stores new access_token in memory
+           schedules next refresh in 14 min</pre>
+
+    <h3>Next.js Middleware Guard</h3>
+    <pre><span class="comment">// middleware.ts — runs on the Edge before every request</span>
+<span class="keyword">export function</span> middleware(req: <span class="type">NextRequest</span>) {
+  <span class="keyword">const</span> token = req.cookies.get(<span class="string">'access_token'</span>)?.value;
+  <span class="keyword">const</span> isProtected = protectedRoutes.some(r =&gt; req.nextUrl.pathname.startsWith(r));
+
+  <span class="keyword">if</span> (isProtected &amp;&amp; !token) {
+    <span class="keyword">return</span> NextResponse.redirect(<span class="keyword">new</span> URL(<span class="string">'/auth/login'</span>, req.url));
+  }
+  <span class="keyword">return</span> NextResponse.next();
+}</pre>
+
+    <h3>Password Security</h3>
+    <p>Passwords are hashed using <strong>bcrypt with cost factor 12</strong> via <code>BCrypt.Net-Next</code>. Email verification is required before login. Password reset uses a short-lived signed token sent by email, stored in Redis with a 1-hour TTL.</p>
+  </section>
+
+
+  <!-- ══ SECTION 7: Scalability ══ -->
+  <section id="scalability">
+    <h2><span class="section-number">07</span> Scalability Considerations</h2>
+    <p class="section-intro">
+      The platform is designed to scale horizontally. Each layer can be scaled independently as load grows.
+    </p>
+
+    <h3>Caching Strategy (Redis)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Cached Data</th><th>Key Pattern</th><th>TTL</th><th>Invalidation</th></tr></thead>
+        <tbody>
+          <tr><td>User feed page</td><td><code>feed:{userId}:{cursor}</code></td><td>2 min</td><td>On new post by followed shop</td></tr>
+          <tr><td>Shop profile</td><td><code>shop:{username}</code></td><td>5 min</td><td>On profile update</td></tr>
+          <tr><td>Post detail</td><td><code>post:{id}</code></td><td>5 min</td><td>On edit, like, comment</td></tr>
+          <tr><td>Notification count</td><td><code>notif:unread:{userId}</code></td><td>30 sec</td><td>On new notification</td></tr>
+          <tr><td>Search suggestions</td><td><code>suggest:{q}</code></td><td>10 min</td><td>Time-based only</td></tr>
+          <tr><td>Refresh token validity</td><td><code>rt:{tokenHash}</code></td><td>30 days</td><td>On logout / revocation</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>CDN &amp; Image Pipeline</h3>
+    <pre><span class="comment">Upload Flow:</span>
+Browser  →  GET /api/media/presign  →  .NET returns signed S3 URL
+Browser  →  PUT directly to S3 (bypasses .NET server)
+Browser  →  POST /api/posts with S3 key in body
+.NET     →  stores key; CDN URL = https://cdn.malopazarche.mk/{key}
+
+<span class="comment">Serving Flow:</span>
+Browser requests  →  CloudFront Edge  →  S3 origin (on cache miss)
+                  ↳  imgproxy sidecar for on-demand resize:
+                     ?w=400&h=400&fit=crop  (product cards)
+                     ?w=1200               (detail view)</pre>
+
+    <h3>Background Jobs (Hangfire)</h3>
+    <div class="three-col">
+      <div class="feature-box">
+        <h4>Recurring</h4>
+        <ul>
+          <li>Expire boosted posts daily</li>
+          <li>Purge unread notification cache hourly</li>
+          <li>Generate trending feed weekly</li>
+          <li>Send digest emails daily</li>
+        </ul>
+      </div>
+      <div class="feature-box">
+        <h4>Triggered</h4>
+        <ul>
+          <li>Send welcome email on signup</li>
+          <li>Push notification on like/comment</li>
+          <li>Thumbnail generation on upload</li>
+          <li>Update search index on post edit</li>
+        </ul>
+      </div>
+      <div class="feature-box">
+        <h4>Delayed</h4>
+        <ul>
+          <li>Account deletion after 30-day grace period</li>
+          <li>Reminder email if draft post unsaved</li>
+          <li>Auto-archive posts older than 6 months</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Horizontal Scaling Path</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Scale Stage</th><th>Users</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td><strong>MVP</strong></td><td>0 – 1K</td><td>Single .NET instance, single Postgres, Redis on same VPS</td></tr>
+          <tr><td><strong>Growth</strong></td><td>1K – 20K</td><td>Add read replica for Postgres, separate Redis, Nginx load balancer</td></tr>
+          <tr><td><strong>Scale</strong></td><td>20K – 200K</td><td>Multiple .NET pods (Kubernetes), PgBouncer, Redis Cluster, CDN for all static assets</td></tr>
+          <tr><td><strong>Large Scale</strong></td><td>200K+</td><td>Postgres sharding or Aurora, Elasticsearch for search, message queue (RabbitMQ/SQS) for async events</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Message Queue (future: RabbitMQ / Azure Service Bus)</h3>
+    <p>As the platform grows, direct method calls for notifications, emails, and cache invalidation should be replaced with async events published to a message queue. This decouples services, absorbs traffic spikes, and enables retry logic without blocking the request thread.</p>
+    <pre><span class="comment">// Domain event publishing pattern</span>
+<span class="keyword">await</span> _eventBus.PublishAsync(<span class="keyword">new</span> <span class="type">PostLikedEvent</span> {
+    PostId = postId,
+    LikerId = currentUserId,
+    PostOwnerId = post.SellerId
+});
+<span class="comment">// Handlers: NotificationHandler, CacheInvalidationHandler, AnalyticsHandler</span></pre>
+  </section>
+
+
+  <!-- ══ SECTION 8: Folder Structure ══ -->
+  <section id="folders">
+    <h2><span class="section-number">08</span> Folder Structure</h2>
+
+    <h3>React / Next.js Frontend</h3>
+    <div class="card">
+      <pre class="tree">
+<span class="dir">malopazarche-web/</span>
+├── <span class="dir">app/</span>                         <span class="note"># Next.js App Router</span>
+│   ├── <span class="dir">(auth)/</span>
+│   │   ├── <span class="dir">login/</span>page.tsx
+│   │   └── <span class="dir">register/</span>page.tsx
+│   ├── <span class="dir">(main)/</span>                    <span class="note"># Protected layout group</span>
+│   │   ├── layout.tsx             <span class="note"># Bottom nav + sidebar</span>
+│   │   ├── <span class="dir">feed/</span>page.tsx
+│   │   ├── <span class="dir">explore/</span>page.tsx
+│   │   ├── <span class="dir">post/[id]/</span>page.tsx
+│   │   ├── <span class="dir">shop/[username]/</span>page.tsx
+│   │   ├── <span class="dir">profile/</span>page.tsx
+│   │   ├── <span class="dir">messages/</span>
+│   │   │   ├── page.tsx           <span class="note"># Inbox</span>
+│   │   │   └── <span class="dir">[conversationId]/</span>page.tsx
+│   │   └── <span class="dir">notifications/</span>page.tsx
+│   ├── <span class="dir">seller/</span>
+│   │   ├── <span class="dir">new/</span>page.tsx
+│   │   └── <span class="dir">dashboard/</span>page.tsx
+│   ├── layout.tsx                 <span class="note"># Root layout, fonts, providers</span>
+│   └── page.tsx                   <span class="note"># Landing</span>
+│
+├── <span class="dir">components/</span>
+│   ├── <span class="dir">feed/</span>
+│   │   ├── ProductCard.tsx
+│   │   ├── InfiniteScroll.tsx
+│   │   └── FilterBar.tsx
+│   ├── <span class="dir">post/</span>
+│   │   ├── ImageCarousel.tsx
+│   │   ├── CommentSection.tsx
+│   │   └── LikeButton.tsx
+│   ├── <span class="dir">chat/</span>
+│   │   ├── ChatWindow.tsx
+│   │   ├── MessageBubble.tsx
+│   │   └── ConversationList.tsx
+│   ├── <span class="dir">shared/</span>
+│   │   ├── Avatar.tsx
+│   │   ├── FollowButton.tsx
+│   │   ├── SaveButton.tsx
+│   │   └── Skeleton.tsx
+│   └── <span class="dir">ui/</span>                      <span class="note"># shadcn/ui primitives</span>
+│
+├── <span class="dir">hooks/</span>
+│   ├── useFeed.ts
+│   ├── useChat.ts                 <span class="note"># SignalR connection</span>
+│   ├── useAuth.ts
+│   └── useNotifications.ts
+│
+├── <span class="dir">lib/</span>
+│   ├── api.ts                     <span class="note"># Axios instance + interceptors</span>
+│   ├── signalr.ts                 <span class="note"># Hub connection factory</span>
+│   └── utils.ts
+│
+├── <span class="dir">store/</span>
+│   ├── authStore.ts               <span class="note"># Zustand</span>
+│   └── filterStore.ts
+│
+├── <span class="dir">types/</span>
+│   └── api.ts                     <span class="note"># TypeScript interfaces</span>
+│
+└── middleware.ts                  <span class="note"># Auth route guard</span></pre>
+    </div>
+
+    <h3>ASP.NET Core Backend</h3>
+    <div class="card">
+      <pre class="tree">
+<span class="dir">MaloPazarche.sln</span>
+│
+├── <span class="dir">MaloPazarche.Api/</span>              <span class="note"># Web API project</span>
+│   ├── <span class="dir">Controllers/</span>
+│   │   ├── AuthController.cs
+│   │   ├── PostsController.cs
+│   │   ├── UsersController.cs
+│   │   ├── MessagesController.cs
+│   │   ├── SearchController.cs
+│   │   └── MediaController.cs
+│   ├── <span class="dir">Hubs/</span>
+│   │   └── ChatHub.cs
+│   ├── <span class="dir">Middleware/</span>
+│   │   ├── ExceptionMiddleware.cs
+│   │   └── RateLimitMiddleware.cs
+│   ├── <span class="dir">Filters/</span>
+│   │   └── ValidationFilter.cs
+│   └── Program.cs
+│
+├── <span class="dir">MaloPazarche.Application/</span>      <span class="note"># Business logic</span>
+│   ├── <span class="dir">Services/</span>
+│   │   ├── AuthService.cs
+│   │   ├── PostService.cs
+│   │   ├── UserService.cs
+│   │   ├── MessageService.cs
+│   │   ├── NotificationService.cs
+│   │   ├── SearchService.cs
+│   │   └── MediaService.cs
+│   ├── <span class="dir">Interfaces/</span>               <span class="note"># IPostService, IUserService…</span>
+│   ├── <span class="dir">DTOs/</span>                     <span class="note"># Request/Response records</span>
+│   └── <span class="dir">Validators/</span>               <span class="note"># FluentValidation</span>
+│
+├── <span class="dir">MaloPazarche.Domain/</span>           <span class="note"># Core entities</span>
+│   ├── <span class="dir">Entities/</span>
+│   │   ├── User.cs
+│   │   ├── Post.cs
+│   │   ├── Comment.cs
+│   │   ├── Conversation.cs
+│   │   └── ChatMessage.cs
+│   ├── <span class="dir">Enums/</span>                    <span class="note"># Role, Condition, NotificationType</span>
+│   └── <span class="dir">Events/</span>                   <span class="note"># Domain events</span>
+│
+└── <span class="dir">MaloPazarche.Infrastructure/</span>  <span class="note"># Data access + external</span>
+    ├── <span class="dir">Persistence/</span>
+    │   ├── AppDbContext.cs
+    │   ├── <span class="dir">Repositories/</span>         <span class="note"># PostRepository, UserRepository…</span>
+    │   └── <span class="dir">Migrations/</span>
+    ├── <span class="dir">Caching/</span>
+    │   └── RedisCacheService.cs
+    ├── <span class="dir">Storage/</span>
+    │   └── S3StorageService.cs
+    ├── <span class="dir">Email/</span>
+    │   └── ResendEmailService.cs
+    └── <span class="dir">BackgroundJobs/</span>
+        └── HangfireJobService.cs</pre>
+    </div>
+  </section>
+
+
+  <!-- ══ SECTION 9: Future ══ -->
+  <section id="future">
+    <h2><span class="section-number">09</span> Future Features</h2>
+
+    <div class="two-col">
+      <div class="card">
+        <h3 style="margin-top:0;">💳 Payment Integration</h3>
+        <p>Integrate <strong>Stripe</strong> for in-app purchasing. The buyer clicks "Buy Now" on a post, enters payment details, and a Stripe PaymentIntent is created server-side. On success, the post is automatically marked as sold and the seller is notified. Escrow / delayed payout gives buyers a return window.</p>
+        <ul style="padding-left:16px; font-size:13px; color:var(--muted); margin-top:8px;">
+          <li>Stripe Connect for seller payouts</li>
+          <li>Webhook handler for payment events</li>
+          <li>Order history table in database</li>
+          <li>Buyer protection / dispute flow</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">🤖 Recommendation Engine</h3>
+        <p>A collaborative filtering model trained on likes, saves, follows, and purchase history. Serve personalised "You Might Like" sections via a lightweight Python microservice (FastAPI) that the .NET backend calls asynchronously.</p>
+        <ul style="padding-left:16px; font-size:13px; color:var(--muted); margin-top:8px;">
+          <li>User–item matrix factorisation (ALS)</li>
+          <li>Content-based fallback (cold start)</li>
+          <li>Retrain weekly via Hangfire + ML.NET or Python</li>
+          <li>A/B test recommendation slots</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">🔥 Trending Products</h3>
+        <p>A score-based trending algorithm that weights recent likes, saves, and views with time decay. A background job recalculates trending scores every 15 minutes and caches the top 50 per category in Redis.</p>
+        <pre style="font-size:11px; margin-top:8px;">score = (likes * 3 + saves * 5 + views * 1)
+        / (hours_since_posted + 2)^1.5</pre>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">🔔 Push Notifications</h3>
+        <p>Extend the notification system with mobile push notifications via <strong>Firebase Cloud Messaging</strong>. Store device tokens in a <code>user_devices</code> table and trigger push via a background job when a SignalR delivery is not acknowledged within 30 seconds.</p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">🔍 Advanced Search</h3>
+        <p>Replace PostgreSQL full-text search with <strong>Elasticsearch</strong> for fuzzy matching, faceted search, and typo tolerance. Sync via a Debezium CDC connector that streams Postgres changes to Elasticsearch in near real-time.</p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">📊 Seller Analytics</h3>
+        <p>A dedicated seller dashboard showing post views, like-to-message conversion, follower growth, and top-performing items over time. Data aggregated nightly into a <code>seller_analytics</code> summary table.</p>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="callout">
+      <strong>Summary:</strong> MaloPazarche is built on a clean, horizontally scalable foundation — stateless .NET API, cursor-paginated PostgreSQL, Redis caching, S3 media, and SignalR for real-time chat. The three-project domain architecture keeps business logic isolated and testable. The platform can serve a small regional community today and scale to tens of thousands of users with the addition of read replicas, a Redis cluster, and containerised deployments — without any architectural rewrites.
+    </div>
+  </section>
+
+  <footer>
+    <span>MaloPazarche — System Architecture v1.0</span>
+    <span>Next.js · ASP.NET Core 8 · PostgreSQL 16</span>
+  </footer>
+
+</main>
+</div>
+
+<script>
+  // Reading progress bar
+  window.addEventListener('scroll', () => {
+    const doc = document.documentElement;
+    const scrollTop = doc.scrollTop || document.body.scrollTop;
+    const scrollHeight = doc.scrollHeight - doc.clientHeight;
+    const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+    document.getElementById('progress').style.width = progress + '%';
+  });
+</script>
+</body>
+</html>
